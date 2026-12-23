@@ -924,8 +924,8 @@
       taxMode: 'company',
       vatType: 'exclusive',
       noVat: false,
-      incomeTax: true,
-      nhiTax: true,
+      incomeTax: false,
+      nhiTax: false,
       profile: {
         logo: '',
         name: '光影敘事影像工作室',
@@ -1331,6 +1331,17 @@
       document.getElementById('discount-label-preview').textContent = formatDiscountZh(state.discountPercent);
 
       const isComp = state.taxMode === 'company';
+      document.getElementById('taxmode-company').className = `flex-1 py-1.5 font-medium transition-colors ${isComp ? 'bg-ink text-white' : 'bg-white text-muted hover:bg-neutral-50'}`;
+      document.getElementById('taxmode-personal').className = `flex-1 py-1.5 font-medium border-l border-line transition-colors ${!isComp ? 'bg-ink text-white' : 'bg-white text-muted hover:bg-neutral-50'}`;
+      document.getElementById('tax-company-opts').classList.toggle('hidden', !isComp);
+      document.getElementById('tax-personal-opts').classList.toggle('hidden', isComp);
+      document.querySelectorAll('input[name="vatType"]').forEach((r) => { r.checked = r.value === state.vatType; });
+      document.getElementById('chk-no-vat').checked = !!state.noVat;
+      document.getElementById('chk-income-tax').checked = !!state.incomeTax;
+      document.getElementById('chk-nhi-tax').checked = !!state.nhiTax;
+      document.getElementById('chk-show-watermark').checked = !!state.showWatermark;
+      document.getElementById('chk-fit-one-page').checked = !!state.fitOnePage;
+
       const isLabor = state.docType === 'labor';
       const labelName = document.getElementById('label-profile-name');
       const inputName = document.getElementById('input-profile-name');
@@ -1445,8 +1456,8 @@
 
     function buildTableHeaderHtml() {
       return `
-        <div class="mt-4 flex justify-end">
-          <div class="w-[76mm] space-y-1.5 doc-text-body">
+        <thead>
+          <tr class="border-t border-b doc-border doc-text-xs tracking-[0.12em] uppercase doc-muted">
             <th class="py-2.5 font-medium text-left w-[44%]">項目說明 Description</th>
             <th class="py-2.5 font-medium text-right w-[12%]">數量 Qty</th>
             <th class="py-2.5 font-medium text-center w-[10%]">單位</th>
@@ -1795,12 +1806,23 @@
       canvas.height = cropState.canvasH;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      const baseScale = Math.min(canvas.width / cropState.img.width, canvas.height / cropState.img.height);
-      const drawW = cropState.img.width * baseScale * cropState.zoom;
-      const drawH = cropState.img.height * baseScale * cropState.zoom;
-      const dx = (canvas.width - drawW) / 2 + cropState.offsetX;
-      const dy = (canvas.height - drawH) / 2 + cropState.offsetY;
-      ctx.drawImage(cropState.img, dx, dy, drawW, drawH);
+      const img = cropState.img;
+      const baseScale = Math.max(canvas.width / img.width, canvas.height / img.height);
+      const drawW = img.width * baseScale * cropState.zoom;
+      const drawH = img.height * baseScale * cropState.zoom;
+      const x = (canvas.width - drawW) / 2 + cropState.offsetX;
+      const y = (canvas.height - drawH) / 2 + cropState.offsetY;
+
+      ctx.drawImage(img, x, y, drawW, drawH);
+    }
+
+    function readFileAsDataUrl(file, callback) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        if (typeof callback === 'function') callback(ev.target.result);
+      };
+      reader.readAsDataURL(file);
     }
 
     function openImageCropper(file, title, targetW, targetH, onApply) {
@@ -2093,60 +2115,6 @@
       document.getElementById('toggle-profile').addEventListener('click', () => {
         const isHidden = profileBody.classList.toggle('hidden');
         profileChevron.style.transform = isHidden ? 'rotate(-90deg)' : 'rotate(0deg)';
-      });
-
-      // Logo & Local Image Uploads
-      document.getElementById('upload-logo').addEventListener('change', (e) => {
-        readFileAsDataUrl(e.target.files[0], (dataUrl) => {
-          state.profile.logo = dataUrl;
-          saveState();
-          renderEditorInputs();
-          renderPreview();
-        });
-        e.target.value = '';
-      });
-      document.getElementById('clear-logo').addEventListener('click', () => {
-        state.profile.logo = '';
-        saveState();
-        renderEditorInputs();
-        renderPreview();
-      });
-
-      document.getElementById('upload-sig').addEventListener('change', (e) => {
-        readFileAsDataUrl(e.target.files[0], (dataUrl) => {
-          localImages.sig = dataUrl;
-          renderEditorInputs();
-          renderPreview();
-        });
-        e.target.value = '';
-      });
-      document.getElementById('clear-sig').addEventListener('click', () => {
-        localImages.sig = '';
-        renderEditorInputs();
-        renderPreview();
-      });
-
-      document.getElementById('upload-id-front').addEventListener('change', (e) => {
-        readFileAsDataUrl(e.target.files[0], (dataUrl) => {
-          localImages.idFront = dataUrl;
-          renderEditorInputs();
-          renderPreview();
-        });
-        e.target.value = '';
-      });
-      document.getElementById('upload-id-back').addEventListener('change', (e) => {
-        readFileAsDataUrl(e.target.files[0], (dataUrl) => {
-          localImages.idBack = dataUrl;
-          renderEditorInputs();
-          renderPreview();
-        });
-        e.target.value = '';
-      });
-      document.getElementById('clear-ids').addEventListener('click', () => {
-        localImages.idFront = '';
-        localImages.idBack = '';
-        renderEditorInputs();
-        renderPreview();
       });
 
       // Print / Save / Export Modal
