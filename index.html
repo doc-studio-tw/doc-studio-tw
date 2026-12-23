@@ -1609,6 +1609,10 @@
     }
 
     function renderPreview() {
+      const previewPane = document.getElementById('preview-pane');
+      const savedScrollTop = previewPane ? previewPane.scrollTop : 0;
+      const savedScrollLeft = previewPane ? previewPane.scrollLeft : 0;
+
       const container = document.getElementById('a4-pages-container');
       container.innerHTML = '';
 
@@ -1761,6 +1765,12 @@
       });
 
       updatePreviewScale();
+
+      // 恢復右側預覽面板原本的捲動位置，避免勾選選項或新增項目時跳回最上方
+      if (previewPane) {
+        previewPane.scrollTop = savedScrollTop;
+        previewPane.scrollLeft = savedScrollLeft;
+      }
     }
 
     function updatePreviewScale() {
