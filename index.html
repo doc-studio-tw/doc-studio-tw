@@ -537,12 +537,22 @@
           </div>
           <div class="grid grid-cols-2 gap-2.5">
             <div>
-              <label class="ed-label">工作室 / 接案者名稱</label>
-              <input type="text" data-bind="profile.name" class="ed-input" placeholder="例：光影敘事影像" />
+              <label id="label-profile-name" class="ed-label">工作室 / 接案者名稱</label>
+              <input type="text" data-bind="profile.name" id="input-profile-name" class="ed-input" placeholder="例：光影敘事影像" />
             </div>
-            <div>
+            <div id="wrap-profile-enname">
               <label class="ed-label">英文副標（選填）</label>
               <input type="text" data-bind="profile.enName" class="ed-input" placeholder="例：STUDIO LUMIÈRE" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div id="wrap-profile-taxid">
+              <label class="ed-label">統一編號（選填）</label>
+              <input type="text" data-bind="profile.taxId" id="input-profile-taxid" class="ed-input tabular-nums" placeholder="8 碼統編" />
+            </div>
+            <div>
+              <label class="ed-label">聯絡電話（選填）</label>
+              <input type="text" data-bind="profile.phone" id="input-profile-phone" class="ed-input tabular-nums" placeholder="09xx-xxx-xxx" />
             </div>
           </div>
           <div class="grid grid-cols-2 gap-2.5">
@@ -715,8 +725,8 @@
       <!-- Local File Uploads -->
       <section class="bg-white border border-line rounded-lg p-4 space-y-3">
         <div class="flex items-center justify-between border-b border-line/60 pb-2">
-          <h2 class="text-xs font-semibold text-ink tracking-wide">電子簽名與證件影本</h2>
-          <span class="text-[10px] text-muted">僅本機預覽不上傳</span>
+          <h2 class="text-xs font-semibold text-ink tracking-wide">簽名檔與附件影本</h2>
+          <span class="text-[10px] text-muted">支援縮放裁切・僅本機預覽</span>
         </div>
         <div>
           <label class="ed-label">簽名檔圖片（PNG 透明底最佳）</label>
@@ -724,6 +734,14 @@
             <label for="upload-sig" class="flex-1 text-center py-2 px-3 border border-dashed border-neutral-300 rounded-md text-xs text-muted hover:border-ink hover:text-ink cursor-pointer transition-colors">點擊選擇簽名檔圖片</label>
             <input type="file" id="upload-sig" accept="image/*" class="hidden" />
             <button type="button" id="clear-sig" class="hidden px-2.5 py-2 text-xs text-muted hover:text-red-600 border border-line rounded-md">清除</button>
+          </div>
+        </div>
+        <div id="upload-bank-section" class="hidden pt-2 border-t border-line/60 space-y-2">
+          <label class="ed-label">存摺帳戶封面影本（請款單 / 勞報單用）</label>
+          <div class="flex items-center gap-2">
+            <label for="upload-bank-cover" class="flex-1 text-center py-2 px-3 border border-dashed border-neutral-300 rounded-md text-xs text-muted hover:border-ink hover:text-ink cursor-pointer transition-colors">上傳存摺封面影本</label>
+            <input type="file" id="upload-bank-cover" accept="image/*" class="hidden" />
+            <button type="button" id="clear-bank-cover" class="hidden px-2.5 py-2 text-xs text-muted hover:text-red-600 border border-line rounded-md">清除</button>
           </div>
         </div>
         <div id="upload-id-section" class="hidden pt-2 border-t border-line/60 space-y-2">
@@ -861,6 +879,32 @@
   <!-- Toast Notification -->
   <div id="app-toast" class="no-print fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] hidden px-4 py-2 rounded-full bg-ink text-white text-xs shadow-lg"></div>
 
+  <!-- Image Crop & Scale Modal -->
+  <div id="modal-crop" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-[2px] p-4">
+    <div class="bg-white w-full max-w-md rounded-xl border border-line shadow-2xl overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-line flex items-center justify-between">
+        <h3 id="crop-modal-title" class="text-sm font-semibold text-ink">調整圖片比例與裁切</h3>
+        <button type="button" data-close-modal="modal-crop" class="text-muted hover:text-ink text-lg leading-none">&times;</button>
+      </div>
+      <div class="p-4 space-y-3">
+        <p class="text-[11px] text-muted">可直接在框內拖曳移動位置，並滑動下方拉桿調整縮放比例。</p>
+        <div class="w-full h-56 bg-[#f3f2ee] rounded-lg border border-line overflow-hidden flex items-center justify-center relative select-none">
+          <canvas id="crop-canvas" class="max-w-full max-h-full cursor-move"></canvas>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="text-[11px] text-muted shrink-0">縮放比例</span>
+          <input type="range" id="crop-zoom" min="0.5" max="3" step="0.05" value="1" class="flex-1 accent-ink" />
+          <span id="crop-zoom-val" class="text-[11px] text-ink tabular-nums w-10 text-right">100%</span>
+        </div>
+        <div class="flex items-center gap-2 pt-1">
+          <button type="button" id="btn-crop-reset" class="px-3 py-2 rounded-md border border-line text-xs text-muted hover:text-ink">重設位置</button>
+          <button type="button" id="btn-crop-cancel" class="flex-1 py-2 rounded-md border border-line text-xs font-medium text-ink hover:bg-neutral-50">取消</button>
+          <button type="button" id="btn-crop-apply" class="flex-1 py-2 rounded-md bg-ink text-white text-xs font-medium hover:bg-neutral-800">確認套用</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     const STORAGE_KEY = 'doc_studio_tw_v2';
     const USERS_KEY = 'doc_studio_users_v1';
@@ -915,7 +959,7 @@
     };
 
     let state = loadState();
-    let localImages = { sig: '', idFront: '', idBack: '' };
+    let localImages = { sig: '', idFront: '', idBack: '', bankCover: '' };
     let authMode = 'login';
     let currentUser = loadSession();
 
@@ -1078,36 +1122,15 @@
     }
 
     function loadState() {
+      // 每次重新整理頁面皆回到乾淨的初始介面
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('doc_studio_tw_v1');
-        if (!raw) return structuredClone(DEFAULT_STATE);
-        const parsed = JSON.parse(raw);
-        return {
-          ...structuredClone(DEFAULT_STATE),
-          ...parsed,
-          fitOnePage: parsed.fitOnePage !== undefined ? !!parsed.fitOnePage : false,
-          showWatermark: parsed.showWatermark !== undefined ? parsed.showWatermark : true,
-          discountEnabled: parsed.discountEnabled !== undefined ? parsed.discountEnabled : false,
-          discountPercent: parsed.discountPercent !== undefined ? Number(parsed.discountPercent) : 10,
-          fontFamily: parsed.fontFamily || DEFAULT_STATE.fontFamily,
-          fontWeight: parsed.fontWeight || DEFAULT_STATE.fontWeight,
-          fontSize: parsed.fontSize || DEFAULT_STATE.fontSize,
-          profile: { ...DEFAULT_STATE.profile, ...(parsed.profile || {}) },
-          client: { ...DEFAULT_STATE.client, ...(parsed.client || {}) },
-          meta: { ...DEFAULT_STATE.meta, ...(parsed.meta || {}) },
-          items: Array.isArray(parsed.items) && parsed.items.length ? parsed.items : structuredClone(DEFAULT_STATE.items),
-        };
-      } catch {
-        return structuredClone(DEFAULT_STATE);
-      }
+        localStorage.removeItem(STORAGE_KEY);
+      } catch {}
+      return structuredClone(DEFAULT_STATE);
     }
 
     function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        console.warn('localStorage save skipped:', e);
-      }
+      // 僅保留於當前記憶體，重新整理後即重設；需要保存請使用「存檔 / 匯出」
     }
 
     function hasText(val) {
@@ -1308,23 +1331,23 @@
       document.getElementById('discount-label-preview').textContent = formatDiscountZh(state.discountPercent);
 
       const isComp = state.taxMode === 'company';
-      document.getElementById('taxmode-company').className = `flex-1 py-1.5 font-medium transition-colors ${isComp ? 'bg-ink text-white' : 'bg-white text-muted hover:bg-neutral-50'}`;
-      document.getElementById('taxmode-personal').className = `flex-1 py-1.5 font-medium border-l border-line transition-colors ${!isComp ? 'bg-ink text-white' : 'bg-white text-muted hover:bg-neutral-50'}`;
-      document.getElementById('tax-company-opts').classList.toggle('hidden', !isComp);
-      document.getElementById('tax-personal-opts').classList.toggle('hidden', isComp);
+      const isLabor = state.docType === 'labor';
+      const labelName = document.getElementById('label-profile-name');
+      const inputName = document.getElementById('input-profile-name');
+      const inputPhone = document.getElementById('input-profile-phone');
+      const wrapEnName = document.getElementById('wrap-profile-enname');
+      const wrapTaxId = document.getElementById('wrap-profile-taxid');
+      if (labelName) labelName.textContent = isLabor ? '領款人姓名' : '工作室 / 接案者名稱';
+      if (inputName) inputName.placeholder = isLabor ? '例：王小明' : '例：光影敘事影像';
+      if (inputPhone) inputPhone.placeholder = isLabor ? '例：0987-654-321' : '09xx-xxx-xxx';
+      if (wrapEnName) wrapEnName.classList.toggle('hidden', isLabor);
+      if (wrapTaxId) wrapTaxId.classList.toggle('hidden', isLabor);
 
-      document.querySelectorAll('input[name="vatType"]').forEach((r) => {
-        r.checked = r.value === state.vatType;
-      });
-      document.getElementById('chk-no-vat').checked = !!state.noVat;
-      document.getElementById('chk-income-tax').checked = !!state.incomeTax;
-      document.getElementById('chk-nhi-tax').checked = !!state.nhiTax;
-      document.getElementById('chk-show-watermark').checked = !!state.showWatermark;
-      document.getElementById('chk-fit-one-page').checked = !!state.fitOnePage;
-
+      document.getElementById('upload-bank-section').classList.toggle('hidden', state.docType === 'quotation');
       document.getElementById('upload-id-section').classList.toggle('hidden', state.docType !== 'labor');
       document.getElementById('clear-logo').classList.toggle('hidden', !hasText(state.profile.logo));
       document.getElementById('clear-sig').classList.toggle('hidden', !hasText(localImages.sig));
+      document.getElementById('clear-bank-cover').classList.toggle('hidden', !hasText(localImages.bankCover));
       document.getElementById('clear-ids').classList.toggle('hidden', !hasText(localImages.idFront) && !hasText(localImages.idBack));
     }
 
@@ -1490,13 +1513,23 @@
       let html = '';
 
       // Payment info (Invoice & Labor)
-      if ((state.docType === 'invoice' || state.docType === 'labor') && (hasText(state.profile.bankName) || hasText(state.profile.bankAccount) || hasText(state.profile.bankHolder))) {
+      if ((state.docType === 'invoice' || state.docType === 'labor') && (hasText(state.profile.bankName) || hasText(state.profile.bankAccount) || hasText(state.profile.bankHolder) || localImages.bankCover)) {
         html += `
-          <div class="mt-4 p-3.5 rounded doc-accent-bg doc-text-sm space-y-1">
-            <p class="doc-text-xs tracking-[0.14em] uppercase doc-muted font-medium mb-1">Payment Info / 匯款資訊</p>
-            ${hasText(state.profile.bankName) ? `<p>銀行：${escapeHtml(state.profile.bankName.trim())}</p>` : ''}
-            ${hasText(state.profile.bankHolder) ? `<p>戶名：${escapeHtml(state.profile.bankHolder.trim())}</p>` : ''}
-            ${hasText(state.profile.bankAccount) ? `<p class="tabular-nums doc-strong">帳號：${escapeHtml(state.profile.bankAccount.trim())}</p>` : ''}
+          <div class="mt-4 p-3.5 rounded doc-accent-bg doc-text-sm space-y-2">
+            <div class="space-y-1">
+              <p class="doc-text-xs tracking-[0.14em] uppercase doc-muted font-medium mb-1">Payment Info / 匯款資訊</p>
+              ${hasText(state.profile.bankName) ? `<p>銀行：${escapeHtml(state.profile.bankName.trim())}</p>` : ''}
+              ${hasText(state.profile.bankHolder) ? `<p>戶名：${escapeHtml(state.profile.bankHolder.trim())}</p>` : ''}
+              ${hasText(state.profile.bankAccount) ? `<p class="tabular-nums doc-strong">帳號：${escapeHtml(state.profile.bankAccount.trim())}</p>` : ''}
+            </div>
+            ${localImages.bankCover ? `
+              <div class="pt-2 border-t doc-border">
+                <p class="doc-text-xs doc-muted mb-1">存摺封面影本</p>
+                <div class="border border-dashed doc-border rounded h-[32mm] flex items-center justify-center overflow-hidden bg-white/70">
+                  <img src="${localImages.bankCover}" alt="存摺封面" class="max-h-full max-w-full object-contain" />
+                </div>
+              </div>
+            ` : ''}
           </div>
         `;
       }
@@ -1703,24 +1736,29 @@
         pages.push(curPage);
       }
 
-      // Render DOM sheets
       const totalPages = pages.length;
+      document.getElementById('page-count-badge').textContent = `共 ${totalPages} 頁`;
+
       pages.forEach((p, idx) => {
         const sheet = createSheetElement(t, p.isContinued);
-        const bodyEl = sheet.querySelector('.sheet-body');
-        let bodyContent = '';
-        if (p.hasIntro) bodyContent += introHtml;
-        if (p.items.length > 0) {
-          bodyContent += `<table class="w-full border-collapse">${tableHeadHtml}<tbody>${p.items.map(buildItemRowHtml).join('')}</tbody></table>`;
+        const body = sheet.querySelector('.sheet-body');
+        let bodyHtml = '';
+        if (p.hasIntro) bodyHtml += introHtml;
+        if (p.items.length) {
+          bodyHtml += `
+            <table class="w-full border-collapse">
+              ${tableHeadHtml}
+              <tbody>${p.items.map(buildItemRowHtml).join('')}</tbody>
+            </table>
+          `;
         }
-        if (p.hasSummary) bodyContent += summaryHtml;
-        if (p.hasTail) bodyContent += tailHtml;
-        bodyEl.innerHTML = bodyContent;
+        if (p.hasSummary) bodyHtml += summaryHtml;
+        if (p.hasTail) bodyHtml += tailHtml;
+        body.innerHTML = bodyHtml;
         sheet.querySelector('.sheet-footer').innerHTML = buildFooterHtml(t, idx + 1, totalPages);
         container.appendChild(sheet);
       });
 
-      document.getElementById('page-count-badge').textContent = `共 ${totalPages} 頁`;
       updatePreviewScale();
     }
 
@@ -1728,21 +1766,63 @@
       const pane = document.getElementById('preview-pane');
       const stack = document.getElementById('a4-pages-container');
       if (!pane || !stack) return;
-      const availableW = pane.clientWidth - 48;
-      const sheetPxW = 794; // ~210mm at 96dpi
-      if (availableW > 0 && availableW < sheetPxW) {
-        const scale = Math.max(0.4, availableW / sheetPxW);
-        stack.style.transform = `scale(${scale})`;
-      } else {
-        stack.style.transform = 'none';
-      }
+      const firstSheet = stack.querySelector('.a4-sheet');
+      if (!firstSheet) return;
+      const availW = pane.clientWidth - (window.innerWidth < 768 ? 24 : 64);
+      const sheetW = firstSheet.offsetWidth || 794;
+      const scale = availW < sheetW ? Math.max(0.35, availW / sheetW) : 1;
+      stack.style.transform = `scale(${scale})`;
     }
 
-    function readFileAsDataUrl(file, callback) {
+    let cropState = {
+      img: null,
+      zoom: 1,
+      offsetX: 0,
+      offsetY: 0,
+      dragging: false,
+      startX: 0,
+      startY: 0,
+      canvasW: 400,
+      canvasH: 240,
+      onApply: null,
+    };
+
+    function drawCropCanvas() {
+      const canvas = document.getElementById('crop-canvas');
+      if (!canvas || !cropState.img) return;
+      const ctx = canvas.getContext('2d');
+      canvas.width = cropState.canvasW;
+      canvas.height = cropState.canvasH;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const baseScale = Math.min(canvas.width / cropState.img.width, canvas.height / cropState.img.height);
+      const drawW = cropState.img.width * baseScale * cropState.zoom;
+      const drawH = cropState.img.height * baseScale * cropState.zoom;
+      const dx = (canvas.width - drawW) / 2 + cropState.offsetX;
+      const dy = (canvas.height - drawH) / 2 + cropState.offsetY;
+      ctx.drawImage(cropState.img, dx, dy, drawW, drawH);
+    }
+
+    function openImageCropper(file, title, targetW, targetH, onApply) {
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => callback(e.target.result);
-      reader.readAsDataURL(file);
+      readFileAsDataUrl(file, (dataUrl) => {
+        const img = new Image();
+        img.onload = () => {
+          cropState.img = img;
+          cropState.zoom = 1;
+          cropState.offsetX = 0;
+          cropState.offsetY = 0;
+          cropState.canvasW = targetW;
+          cropState.canvasH = targetH;
+          cropState.onApply = onApply;
+          document.getElementById('crop-modal-title').textContent = title || '調整圖片比例與裁切';
+          document.getElementById('crop-zoom').value = '1';
+          document.getElementById('crop-zoom-val').textContent = '100%';
+          drawCropCanvas();
+          openModal('modal-crop');
+        };
+        img.src = dataUrl;
+      });
     }
 
     function bindEvents() {
@@ -1759,22 +1839,147 @@
       document.querySelectorAll('.doctype-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           state.docType = btn.dataset.doctype;
-          if (state.docType === 'labor') state.taxMode = 'personal';
-          else state.taxMode = 'company';
+          if (state.docType === 'labor') {
+            state.taxMode = 'personal';
+            if (state.profile.name === DEFAULT_STATE.profile.name) {
+              state.profile.name = '王小明';
+              state.profile.phone = '0987-654-321';
+              state.profile.enName = '';
+              state.profile.taxId = '';
+              state.profile.bankHolder = '王小明';
+            }
+          } else {
+            state.taxMode = 'company';
+            if (state.profile.name === '王小明' && state.profile.phone === '0987-654-321') {
+              state.profile.name = DEFAULT_STATE.profile.name;
+              state.profile.phone = DEFAULT_STATE.profile.phone;
+              state.profile.enName = DEFAULT_STATE.profile.enName;
+              state.profile.taxId = DEFAULT_STATE.profile.taxId;
+              state.profile.bankHolder = DEFAULT_STATE.profile.bankHolder;
+            }
+          }
           saveState();
           renderEditorInputs();
           renderPreview();
         });
       });
-
-      // Theme switcher
-      document.querySelectorAll('.theme-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          state.theme = btn.dataset.theme;
-          saveState();
+      // Logo & Local Image Uploads (with interactive zoom & crop)
+      document.getElementById('upload-logo').addEventListener('change', (e) => {
+        openImageCropper(e.target.files[0], '調整公司 Logo 比例與裁切', 320, 140, (dataUrl) => {
+          state.profile.logo = dataUrl;
           renderEditorInputs();
           renderPreview();
         });
+        e.target.value = '';
+      });
+      document.getElementById('clear-logo').addEventListener('click', () => {
+        state.profile.logo = '';
+        renderEditorInputs();
+        renderPreview();
+      });
+
+      document.getElementById('upload-sig').addEventListener('change', (e) => {
+        openImageCropper(e.target.files[0], '調整簽名檔比例與裁切', 360, 140, (dataUrl) => {
+          localImages.sig = dataUrl;
+          renderEditorInputs();
+          renderPreview();
+        });
+        e.target.value = '';
+      });
+      document.getElementById('clear-sig').addEventListener('click', () => {
+        localImages.sig = '';
+        renderEditorInputs();
+        renderPreview();
+      });
+
+      document.getElementById('upload-bank-cover').addEventListener('change', (e) => {
+        openImageCropper(e.target.files[0], '調整存摺封面比例與裁切', 420, 220, (dataUrl) => {
+          localImages.bankCover = dataUrl;
+          renderEditorInputs();
+          renderPreview();
+        });
+        e.target.value = '';
+      });
+      document.getElementById('clear-bank-cover').addEventListener('click', () => {
+        localImages.bankCover = '';
+        renderEditorInputs();
+        renderPreview();
+      });
+
+      document.getElementById('upload-id-front').addEventListener('change', (e) => {
+        openImageCropper(e.target.files[0], '調整身分證正面比例與裁切', 400, 250, (dataUrl) => {
+          localImages.idFront = dataUrl;
+          renderEditorInputs();
+          renderPreview();
+        });
+        e.target.value = '';
+      });
+      document.getElementById('upload-id-back').addEventListener('change', (e) => {
+        openImageCropper(e.target.files[0], '調整身分證反面比例與裁切', 400, 250, (dataUrl) => {
+          localImages.idBack = dataUrl;
+          renderEditorInputs();
+          renderPreview();
+        });
+        e.target.value = '';
+      });
+      document.getElementById('clear-ids').addEventListener('click', () => {
+        localImages.idFront = '';
+        localImages.idBack = '';
+        renderEditorInputs();
+        renderPreview();
+      });
+
+      // Crop modal events
+      const cropCanvas = document.getElementById('crop-canvas');
+      cropCanvas.addEventListener('mousedown', (e) => {
+        cropState.dragging = true;
+        cropState.startX = e.clientX - cropState.offsetX;
+        cropState.startY = e.clientY - cropState.offsetY;
+      });
+      window.addEventListener('mousemove', (e) => {
+        if (!cropState.dragging) return;
+        cropState.offsetX = e.clientX - cropState.startX;
+        cropState.offsetY = e.clientY - cropState.startY;
+        drawCropCanvas();
+      });
+      window.addEventListener('mouseup', () => {
+        cropState.dragging = false;
+      });
+      cropCanvas.addEventListener('touchstart', (e) => {
+        if (!e.touches[0]) return;
+        cropState.dragging = true;
+        cropState.startX = e.touches[0].clientX - cropState.offsetX;
+        cropState.startY = e.touches[0].clientY - cropState.offsetY;
+      }, { passive: true });
+      cropCanvas.addEventListener('touchmove', (e) => {
+        if (!cropState.dragging || !e.touches[0]) return;
+        cropState.offsetX = e.touches[0].clientX - cropState.startX;
+        cropState.offsetY = e.touches[0].clientY - cropState.startY;
+        drawCropCanvas();
+      }, { passive: true });
+      cropCanvas.addEventListener('touchend', () => {
+        cropState.dragging = false;
+      });
+
+      document.getElementById('crop-zoom').addEventListener('input', (e) => {
+        cropState.zoom = Number(e.target.value) || 1;
+        document.getElementById('crop-zoom-val').textContent = `${Math.round(cropState.zoom * 100)}%`;
+        drawCropCanvas();
+      });
+      document.getElementById('btn-crop-reset').addEventListener('click', () => {
+        cropState.zoom = 1;
+        cropState.offsetX = 0;
+        cropState.offsetY = 0;
+        document.getElementById('crop-zoom').value = '1';
+        document.getElementById('crop-zoom-val').textContent = '100%';
+        drawCropCanvas();
+      });
+      document.getElementById('btn-crop-cancel').addEventListener('click', () => closeModal('modal-crop'));
+      document.getElementById('btn-crop-apply').addEventListener('click', () => {
+        if (typeof cropState.onApply === 'function') {
+          cropState.onApply(cropCanvas.toDataURL('image/png'));
+        }
+        closeModal('modal-crop');
       });
 
       // Typography switchers
@@ -2058,7 +2263,7 @@
       document.querySelectorAll('[data-close-modal]').forEach((btn) => {
         btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
       });
-      ['modal-auth', 'modal-save', 'modal-saved'].forEach((id) => {
+      ['modal-auth', 'modal-save', 'modal-saved', 'modal-crop'].forEach((id) => {
         document.getElementById(id).addEventListener('click', (e) => {
           if (e.target.id === id) closeModal(id);
         });
@@ -2098,7 +2303,7 @@
       document.getElementById('btn-reset').addEventListener('click', () => {
         localStorage.removeItem(STORAGE_KEY);
         state = structuredClone(DEFAULT_STATE);
-        localImages = { sig: '', idFront: '', idBack: '' };
+        localImages = { sig: '', idFront: '', idBack: '', bankCover: '' };
         renderItemsEditor();
         renderEditorInputs();
         renderPreview();
