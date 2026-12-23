@@ -555,16 +555,6 @@
               <input type="text" data-bind="profile.phone" id="input-profile-phone" class="ed-input tabular-nums" placeholder="09xx-xxx-xxx" />
             </div>
           </div>
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <label class="ed-label">統一編號（選填）</label>
-              <input type="text" data-bind="profile.taxId" class="ed-input tabular-nums" placeholder="8 碼統編" />
-            </div>
-            <div>
-              <label class="ed-label">聯絡電話（選填）</label>
-              <input type="text" data-bind="profile.phone" class="ed-input tabular-nums" placeholder="09xx-xxx-xxx" />
-            </div>
-          </div>
           <div>
             <label class="ed-label">Email（選填）</label>
             <input type="email" data-bind="profile.email" class="ed-input" placeholder="hello@studio.tw" />
@@ -2005,6 +1995,15 @@
       });
 
       // Typography switchers
+      document.querySelectorAll('.theme-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.theme = btn.dataset.theme;
+          saveState();
+          renderEditorInputs();
+          renderPreview();
+        });
+      });
+
       document.querySelectorAll('.font-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           state.fontFamily = btn.dataset.font;
@@ -2260,7 +2259,7 @@
             renderEditorInputs();
             renderPreview();
           } catch {
-            alert('JSON 格式錯誤，無法匯入。');
+            showToast('JSON 格式錯誤，無法匯入。');
           }
         };
         reader.readAsText(file);
