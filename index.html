@@ -120,6 +120,9 @@
       --doc-header-bg: #464963;
       --doc-header-ink: #f6f6fa;
       --doc-accent-bg: #f0f1f6;
+      --doc-accent-ink: #373a52;
+    }
+
     /* 字體設定（3 種） */
     .doc-font-serif { font-family: 'Noto Serif TC', serif; }
     .doc-font-sans { font-family: 'Inter', 'Noto Sans TC', sans-serif; }
@@ -292,6 +295,14 @@
             列印 / 存成 PDF
           </button>
         </div>
+        <!-- 報價單 / 請款單 / 勞報單 切換列 -->
+        <div class="flex p-1 bg-canvas rounded-lg text-xs font-medium">
+          <button type="button" data-doctype="quotation" class="doctype-btn flex-1 py-1.5 rounded-md transition-all">報價單</button>
+          <button type="button" data-doctype="invoice" class="doctype-btn flex-1 py-1.5 rounded-md transition-all">請款單</button>
+          <button type="button" data-doctype="labor" class="doctype-btn flex-1 py-1.5 rounded-md transition-all">勞報單</button>
+        </div>
+      </div>
+
       <!-- 表單內容區（每個區塊以淺底圓角卡片區隔） -->
       <div class="p-3.5 space-y-3.5 flex-1 bg-canvas/40">
 
@@ -949,27 +960,6 @@
               <div class="flex flex-wrap gap-x-5 gap-y-0.5 doc-muted">
                 ${state.clientTaxId ? `<span>統一編號：${escapeHtml(state.clientTaxId)}</span>` : ''}
                 ${state.clientContact ? `<span>聯絡窗口：${escapeHtml(state.clientContact)}</span>` : ''}
-              </div>
-            </div>
-          </div>
-
-          <!-- 內容主體 -->
-          <div class="doc-body space-y-6">
-            <!-- 甲乙方資訊 -->
-            <div class="grid grid-cols-2 gap-6 pb-4 border-b doc-border">
-              <div class="space-y-1 text-[0.9em]">
-                <div class="text-[0.8em] font-semibold doc-muted uppercase tracking-wider">甲方 / 客戶</div>
-                <div class="text-[1.1em] font-bold">${escapeHtml(state.clientName || '—')}</div>
-                ${state.clientTaxId ? `<div class="doc-muted">統一編號：${escapeHtml(state.clientTaxId)}</div>` : ''}
-                ${state.clientContact ? `<div class="doc-muted">聯絡人：${escapeHtml(state.clientContact)}</div>` : ''}
-              </div>
-              <div class="space-y-1 text-[0.9em]">
-                <div class="text-[0.8em] font-semibold doc-muted uppercase tracking-wider">${state.docType === 'labor' ? '領款人' : '乙方 / 開立單位'}</div>
-                <div class="text-[1.1em] font-bold">${escapeHtml(displaySenderName)}</div>
-                ${state.docType !== 'labor' && state.senderTaxId ? `<div class="doc-muted">統一編號：${escapeHtml(state.senderTaxId)}</div>` : ''}
-                <div class="doc-muted">電話：${escapeHtml(displaySenderPhone)}</div>
-                ${state.senderEmail ? `<div class="doc-muted">信箱：${escapeHtml(state.senderEmail)}</div>` : ''}
-                ${state.senderAddress ? `<div class="doc-muted">地址：${escapeHtml(state.senderAddress)}</div>` : ''}
               </div>
             </div>
 
