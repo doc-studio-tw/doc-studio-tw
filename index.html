@@ -6,10 +6,10 @@
   <title>單據工坊 | 接案者極簡報價單、請款單與勞報單生成器</title>
   <!-- 載入 Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- 載入 Google Fonts (Noto Sans TC / Noto Serif TC / Inter) -->
+  <!-- 載入 Google Fonts (Noto Sans TC / Noto Serif TC / Inter / Roboto Mono) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@400;600;700&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
 
   <script>
     tailwind.config = {
@@ -120,17 +120,17 @@
       --doc-header-bg: #464963;
       --doc-header-ink: #f6f6fa;
       --doc-accent-bg: #f0f1f6;
-      --doc-accent-ink: #35374d;
-    }
-
-    /* 字體設定 */
+    /* 字體設定（3 種） */
     .doc-font-serif { font-family: 'Noto Serif TC', serif; }
     .doc-font-sans { font-family: 'Inter', 'Noto Sans TC', sans-serif; }
+    .doc-font-mono { font-family: 'Roboto Mono', 'Noto Sans TC', monospace; }
 
-    /* 字重設定 */
-    .doc-weight-light { font-weight: 300; }
-    .doc-weight-normal { font-weight: 400; }
-    .doc-weight-medium { font-weight: 500; }
+    /* 字重設定（套用整張單據所有文字） */
+    .doc-weight-light, .doc-weight-light * { font-weight: 300 !important; }
+    .doc-weight-normal, .doc-weight-normal * { font-weight: 400 !important; }
+    .doc-weight-normal .font-bold, .doc-weight-normal th, .doc-weight-normal .doc-title-zh { font-weight: 600 !important; }
+    .doc-weight-medium, .doc-weight-medium * { font-weight: 500 !important; }
+    .doc-weight-medium .font-bold, .doc-weight-medium th, .doc-weight-medium .doc-title-zh { font-weight: 700 !important; }
 
     /* 字級縮放設定 */
     .doc-size-sm { --doc-font-scale: 0.9; --doc-row-py: 0.45rem; --doc-line-height: 1.45; }
@@ -292,99 +292,96 @@
             列印 / 存成 PDF
           </button>
         </div>
+      <!-- 表單內容區（每個區塊以淺底圓角卡片區隔） -->
+      <div class="p-3.5 space-y-3.5 flex-1 bg-canvas/40">
 
-        <!-- 單據模式切換 -->
-        <div class="flex rounded-lg border border-line overflow-hidden bg-canvas p-0.5 text-xs font-medium">
-          <button type="button" data-doctype="quotation" class="doctype-btn flex-1 py-1.5 rounded-md transition-all">報價單</button>
-          <button type="button" data-doctype="invoice" class="doctype-btn flex-1 py-1.5 rounded-md transition-all">請款單</button>
-          <button type="button" data-doctype="labor" class="doctype-btn flex-1 py-1.5 rounded-md transition-all">勞報單</button>
-        </div>
-      </div>
+        <!-- 1. 版面風格與字體（可收折，預設展開） -->
+        <details open class="bg-white border border-line rounded-xl p-3.5 shadow-sm group">
+          <summary class="text-xs font-bold uppercase tracking-wider text-ink cursor-pointer flex items-center justify-between list-none">
+            <span>版面風格與字體</span>
+            <span class="text-muted text-[11px] group-open:rotate-180 transition-transform">▾</span>
+          </summary>
 
-      <!-- 表單內容區 -->
-      <div class="p-4 space-y-5 flex-1">
+          <div class="space-y-3 pt-3 mt-2 border-t border-line/60">
+            <!-- 8 種表單主題選擇（雙色分割小圓點） -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+              <button type="button" data-theme="theme-white" class="theme-btn flex items-center gap-1.5 px-2 py-1.5 rounded text-[11px] border">
+                <span class="w-3.5 h-3.5 rounded-full border border-neutral-300 shrink-0" style="background: linear-gradient(135deg, #1f1f1d 50%, #ffffff 50%);"></span>純白極簡
+              </button>
+              <button type="button" data-theme="theme-warm" class="theme-btn flex items-center gap-1.5 px-2 py-1.5 rounded text-[11px] border">
+                <span class="w-3.5 h-3.5 rounded-full border border-neutral-300 shrink-0" style="background: linear-gradient(135deg, #44403c 50%, #f2efe9 50%);"></span>暖灰紙感
+              </button>
+              <button type="button" data-theme="theme-ink" class="theme-btn flex items-center gap-1.5 px-2 py-1.5 rounded text-[11px] border">
+                <span class="w-3.5 h-3.5 rounded-full border border-neutral-300 shrink-0" style="background: linear-gradient(135deg, #111827 50%, #e5e7eb 50%);"></span>深墨經典
+              </button>
+              <button type="button" data-theme="theme-bamboo" class="theme-btn flex items-center gap-1.5 px-2 py-1.5 rounded text-[11px] border">
+                <span class="w-3.5 h-3.5 rounded-full border border-neutral-300 shrink-0" style="background: linear-gradient(135deg, #2f5233 50%, #eef4ef 50%);"></span>若竹白練
+              </button>
+              <button type="button" data-theme="theme-madder" class="theme-btn flex items-center gap-1.5 px-2 py-1.5 rounded text-[11px] border">
+                <span class="w-3.5 h-3.5 rounded-full border border-neutral-300 shrink-0" style="background: linear-gradient(135deg, #7f2b2b 50%, #f8eeee 50%);"></span>茜草胡粉
+              </button>
+              <button type="button" data-theme="theme-indigo" class="theme-btn flex items-center gap-1.5 px-2 py-1.5 rounded text-[11px] border">
+                <span class="w-3.5 h-3.5 rounded-full border border-neutral-300 shrink-0" style="background: linear-gradient(135deg, #1f3a52 50%, #edf2f7 50%);"></span>藍鐵生成
+              </button>
+              <button type="button" data-theme="theme-sand" class="theme-btn flex items-center gap-1.5 px-2 py-1.5 rounded text-[11px] border">
+                <span class="w-3.5 h-3.5 rounded-full border border-neutral-300 shrink-0" style="background: linear-gradient(135deg, #6b4f32 50%, #f5eee3 50%);"></span>朽葉砂色
+              </button>
+              <button type="button" data-theme="theme-slate" class="theme-btn flex items-center gap-1.5 px-2 py-1.5 rounded text-[11px] border">
+                <span class="w-3.5 h-3.5 rounded-full border border-neutral-300 shrink-0" style="background: linear-gradient(135deg, #464963 50%, #f0f1f6 50%);"></span>藤鼠白銀
+              </button>
+            </div>
 
-        <!-- 1. 版面風格與字體 -->
-        <section class="space-y-3">
-          <h2 class="text-xs font-bold uppercase tracking-wider text-muted">版面風格與字體</h2>
+            <!-- 排版樣式 / 字體（3 種）/ 粗細 / 大小 -->
+            <div class="grid grid-cols-1 gap-2.5 pt-2 border-t border-line/60">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-medium text-muted shrink-0 w-14">排版樣式</span>
+                <div class="flex flex-1 rounded-md border border-line overflow-hidden text-[11px]">
+                  <button type="button" data-layout="layout-classic" class="layout-btn flex-1 py-1 font-medium transition-colors">經典</button>
+                  <button type="button" data-layout="layout-minimal" class="layout-btn flex-1 py-1 font-medium border-l border-line transition-colors">極簡</button>
+                  <button type="button" data-layout="layout-split" class="layout-btn flex-1 py-1 font-medium border-l border-line transition-colors">雙欄</button>
+                  <button type="button" data-layout="layout-corporate" class="layout-btn flex-1 py-1 font-medium border-l border-line transition-colors">商務</button>
+                </div>
+              </div>
 
-          <!-- 8 種表單主題選擇（恢復雙色分割小圓點） -->
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-            <button type="button" data-theme="theme-white" class="theme-btn flex items-center gap-1.5 px-2 py-1.5 rounded text-[11px] border">
-              <span class="w-3.5 h-3.5 rounded-full border border-neutral-300 shrink-0" style="background: linear-gradient(135deg, #1f1f1d 50%, #ffffff 50%);"></span>純白極簡
-            </button>
-            <button type="button" data-theme="theme-warm" class="theme-btn flex items-center gap-1.5 px-2 py-1.5 rounded text-[11px] border">
-              <span class="w-3.5 h-3.5 rounded-full border border-neutral-300 shrink-0" style="background: linear-gradient(135deg, #44403c 50%, #f2efe9 50%);"></span>暖灰紙感
-            </button>
-            <button type="button" data-theme="theme-ink" class="theme-btn flex items-center gap-1.5 px-2 py-1.5 rounded text-[11px] border">
-              <span class="w-3.5 h-3.5 rounded-full border border-neutral-300 shrink-0" style="background: linear-gradient(135deg, #111827 50%, #e5e7eb 50%);"></span>深墨經典
-            </button>
-            <button type="button" data-theme="theme-bamboo" class="theme-btn flex items-center gap-1.5 px-2 py-1.5 rounded text-[11px] border">
-              <span class="w-3.5 h-3.5 rounded-full border border-neutral-300 shrink-0" style="background: linear-gradient(135deg, #2f5233 50%, #eef4ef 50%);"></span>若竹白練
-            </button>
-            <button type="button" data-theme="theme-madder" class="theme-btn flex items-center gap-1.5 px-2 py-1.5 rounded text-[11px] border">
-              <span class="w-3.5 h-3.5 rounded-full border border-neutral-300 shrink-0" style="background: linear-gradient(135deg, #7f2b2b 50%, #f8eeee 50%);"></span>茜草胡粉
-            </button>
-            <button type="button" data-theme="theme-indigo" class="theme-btn flex items-center gap-1.5 px-2 py-1.5 rounded text-[11px] border">
-              <span class="w-3.5 h-3.5 rounded-full border border-neutral-300 shrink-0" style="background: linear-gradient(135deg, #1f3a52 50%, #edf2f7 50%);"></span>藍鐵生成
-            </button>
-            <button type="button" data-theme="theme-sand" class="theme-btn flex items-center gap-1.5 px-2 py-1.5 rounded text-[11px] border">
-              <span class="w-3.5 h-3.5 rounded-full border border-neutral-300 shrink-0" style="background: linear-gradient(135deg, #6b4f32 50%, #f5eee3 50%);"></span>朽葉砂色
-            </button>
-            <button type="button" data-theme="theme-slate" class="theme-btn flex items-center gap-1.5 px-2 py-1.5 rounded text-[11px] border">
-              <span class="w-3.5 h-3.5 rounded-full border border-neutral-300 shrink-0" style="background: linear-gradient(135deg, #464963 50%, #f0f1f6 50%);"></span>藤鼠白銀
-            </button>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-medium text-muted shrink-0 w-14">字體</span>
+                <div class="flex flex-1 rounded-md border border-line overflow-hidden text-[11px]">
+                  <button type="button" data-font="doc-font-serif" class="font-btn flex-1 py-1 font-medium transition-colors">思源宋體</button>
+                  <button type="button" data-font="doc-font-sans" class="font-btn flex-1 py-1 font-medium border-l border-line transition-colors">黑體</button>
+                  <button type="button" data-font="doc-font-mono" class="font-btn flex-1 py-1 font-medium border-l border-line transition-colors">等寬</button>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-medium text-muted shrink-0 w-14">粗細</span>
+                <div class="flex flex-1 rounded-md border border-line overflow-hidden text-[11px]">
+                  <button type="button" data-weight="doc-weight-light" class="weight-btn flex-1 py-1 font-medium transition-colors">細</button>
+                  <button type="button" data-weight="doc-weight-normal" class="weight-btn flex-1 py-1 font-medium border-l border-line transition-colors">中</button>
+                  <button type="button" data-weight="doc-weight-medium" class="weight-btn flex-1 py-1 font-medium border-l border-line transition-colors">粗</button>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-medium text-muted shrink-0 w-14">字級</span>
+                <div class="flex flex-1 rounded-md border border-line overflow-hidden text-[11px]">
+                  <button type="button" data-size="doc-size-sm" class="size-btn flex-1 py-1 font-medium transition-colors">小</button>
+                  <button type="button" data-size="doc-size-md" class="size-btn flex-1 py-1 font-medium border-l border-line transition-colors">中</button>
+                  <button type="button" data-size="doc-size-lg" class="size-btn flex-1 py-1 font-medium border-l border-line transition-colors">大</button>
+                  <button type="button" data-size="doc-size-xl" class="size-btn flex-1 py-1 font-medium border-l border-line transition-colors">特大</button>
+                </div>
+              </div>
+
+              <label class="flex items-center gap-2 text-xs text-ink cursor-pointer pt-1">
+                <input type="checkbox" id="input-fit-one-page" class="rounded border-line text-ink focus:ring-ink" />
+                <span>緊湊排版（盡量集中於 1 頁）</span>
+              </label>
+            </div>
           </div>
-
-          <!-- 排版樣式 / 字體 / 粗細 / 大小 -->
-          <div class="grid grid-cols-1 gap-2.5 pt-2 border-t border-line/60">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] font-medium text-muted shrink-0 w-14">排版樣式</span>
-              <div class="flex flex-1 rounded-md border border-line overflow-hidden text-[11px]">
-                <button type="button" data-layout="layout-classic" class="layout-btn flex-1 py-1 font-medium transition-colors">經典</button>
-                <button type="button" data-layout="layout-minimal" class="layout-btn flex-1 py-1 font-medium border-l border-line transition-colors">極簡</button>
-                <button type="button" data-layout="layout-split" class="layout-btn flex-1 py-1 font-medium border-l border-line transition-colors">雙欄</button>
-                <button type="button" data-layout="layout-corporate" class="layout-btn flex-1 py-1 font-medium border-l border-line transition-colors">商務</button>
-              </div>
-            </div>
-
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] font-medium text-muted shrink-0 w-14">字體</span>
-              <div class="flex flex-1 rounded-md border border-line overflow-hidden text-[11px]">
-                <button type="button" data-font="doc-font-serif" class="font-btn flex-1 py-1 font-medium transition-colors">思源宋體</button>
-                <button type="button" data-font="doc-font-sans" class="font-btn flex-1 py-1 font-medium border-l border-line transition-colors">黑體</button>
-              </div>
-            </div>
-
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] font-medium text-muted shrink-0 w-14">粗細</span>
-              <div class="flex flex-1 rounded-md border border-line overflow-hidden text-[11px]">
-                <button type="button" data-weight="doc-weight-light" class="weight-btn flex-1 py-1 font-medium transition-colors">細</button>
-                <button type="button" data-weight="doc-weight-normal" class="weight-btn flex-1 py-1 font-medium border-l border-line transition-colors">中</button>
-                <button type="button" data-weight="doc-weight-medium" class="weight-btn flex-1 py-1 font-medium border-l border-line transition-colors">粗</button>
-              </div>
-            </div>
-
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] font-medium text-muted shrink-0 w-14">字級</span>
-              <div class="flex flex-1 rounded-md border border-line overflow-hidden text-[11px]">
-                <button type="button" data-size="doc-size-sm" class="size-btn flex-1 py-1 font-medium transition-colors">小</button>
-                <button type="button" data-size="doc-size-md" class="size-btn flex-1 py-1 font-medium border-l border-line transition-colors">中</button>
-                <button type="button" data-size="doc-size-lg" class="size-btn flex-1 py-1 font-medium border-l border-line transition-colors">大</button>
-                <button type="button" data-size="doc-size-xl" class="size-btn flex-1 py-1 font-medium border-l border-line transition-colors">特大</button>
-              </div>
-            </div>
-
-            <label class="flex items-center gap-2 text-xs text-ink cursor-pointer pt-1">
-              <input type="checkbox" id="input-fit-one-page" class="rounded border-line text-ink focus:ring-ink" />
-              <span>緊湊排版（盡量集中於 1 頁）</span>
-            </label>
-          </div>
-        </section>
+        </details>
 
         <!-- 2. 單據基本資訊 -->
-        <section class="space-y-3 pt-4 border-t border-line">
-          <h2 class="text-xs font-bold uppercase tracking-wider text-muted">單據基本資訊</h2>
+        <section class="bg-white border border-line rounded-xl p-3.5 shadow-sm space-y-3">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-ink">單據基本資訊</h2>
           <div class="grid grid-cols-2 gap-2.5">
             <div>
               <label class="block text-[11px] text-muted mb-1">單據編號</label>
@@ -396,18 +393,24 @@
             </div>
             <div class="col-span-2">
               <label class="block text-[11px] text-muted mb-1">專案名稱 / 事由</label>
-              <input type="text" id="input-project" class="w-full px-2.5 py-1.5 text-xs rounded-md border border-line focus:outline-none focus:border-ink" placeholder="例如：品牌官網視覺設計與切版" />
+              <input type="text" id="input-project" class="w-full px-2.5 py-1.5 text-xs rounded-md border border-line focus:outline-none focus:border-ink" placeholder="例如：品牌形象影片拍攝與後期剪輯" />
             </div>
           </div>
         </section>
 
-        <!-- 3. 我的資料（乙方 / 領款人） -->
-        <section class="space-y-3 pt-4 border-t border-line">
-          <h2 class="text-xs font-bold uppercase tracking-wider text-muted" id="label-sender-section">乙方資料（報價／開立單位）</h2>
+        <!-- 3. 我的資料（乙方 / 領款人）+ Logo 上傳 -->
+        <section class="bg-white border border-line rounded-xl p-3.5 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-ink" id="label-sender-section">乙方資料（報價／開立單位）</h2>
+            <label class="px-2 py-1 rounded border border-dashed border-line hover:border-ink cursor-pointer text-[10px] font-medium text-ink bg-canvas/50 transition-colors">
+              <span id="status-logo">上傳 Logo</span>
+              <input type="file" accept="image/*" id="upload-logo" class="hidden" />
+            </label>
+          </div>
           <div class="grid grid-cols-2 gap-2.5">
             <div class="col-span-2">
               <label class="block text-[11px] text-muted mb-1" id="label-sender-name">公司 / 工作室名稱</label>
-              <input type="text" id="input-sender-name" class="w-full px-2.5 py-1.5 text-xs rounded-md border border-line focus:outline-none focus:border-ink" placeholder="例如：光影設計工作室" />
+              <input type="text" id="input-sender-name" class="w-full px-2.5 py-1.5 text-xs rounded-md border border-line focus:outline-none focus:border-ink" placeholder="例如：映象創意影像工作室" />
             </div>
             <div id="wrap-sender-taxid">
               <label class="block text-[11px] text-muted mb-1">統一編號</label>
@@ -419,22 +422,25 @@
             </div>
             <div class="col-span-2">
               <label class="block text-[11px] text-muted mb-1">電子信箱</label>
-              <input type="email" id="input-sender-email" class="w-full px-2.5 py-1.5 text-xs rounded-md border border-line focus:outline-none focus:border-ink" placeholder="hello@studio.tw" />
+              <input type="email" id="input-sender-email" class="w-full px-2.5 py-1.5 text-xs rounded-md border border-line focus:outline-none focus:border-ink" placeholder="hello@filmstudio.tw" />
             </div>
             <div class="col-span-2">
               <label class="block text-[11px] text-muted mb-1">聯絡地址</label>
-              <input type="text" id="input-sender-address" class="w-full px-2.5 py-1.5 text-xs rounded-md border border-line focus:outline-none focus:border-ink" placeholder="台北市信義區..." />
+              <input type="text" id="input-sender-address" class="w-full px-2.5 py-1.5 text-xs rounded-md border border-line focus:outline-none focus:border-ink" placeholder="台北市大安區..." />
+            </div>
+            <div class="col-span-2 flex justify-end">
+              <button type="button" data-clear-img="logo" class="clear-img-btn text-[10px] px-2 py-0.5 rounded border border-line text-muted hover:text-ink hidden" id="clear-logo">移除 Logo</button>
             </div>
           </div>
         </section>
 
         <!-- 4. 客戶資料（甲方） -->
-        <section class="space-y-3 pt-4 border-t border-line">
-          <h2 class="text-xs font-bold uppercase tracking-wider text-muted">甲方資料（客戶／發案單位）</h2>
+        <section class="bg-white border border-line rounded-xl p-3.5 shadow-sm space-y-3">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-ink">甲方資料（客戶／發案單位）</h2>
           <div class="grid grid-cols-2 gap-2.5">
             <div class="col-span-2">
               <label class="block text-[11px] text-muted mb-1">客戶公司 / 名稱</label>
-              <input type="text" id="input-client-name" class="w-full px-2.5 py-1.5 text-xs rounded-md border border-line focus:outline-none focus:border-ink" placeholder="例如：未來科技有限公司" />
+              <input type="text" id="input-client-name" class="w-full px-2.5 py-1.5 text-xs rounded-md border border-line focus:outline-none focus:border-ink" placeholder="例如：星光影像製作有限公司" />
             </div>
             <div>
               <label class="block text-[11px] text-muted mb-1">統一編號</label>
@@ -448,9 +454,9 @@
         </section>
 
         <!-- 5. 項目明細 -->
-        <section class="space-y-3 pt-4 border-t border-line">
+        <section class="bg-white border border-line rounded-xl p-3.5 shadow-sm space-y-3">
           <div class="flex items-center justify-between">
-            <h2 class="text-xs font-bold uppercase tracking-wider text-muted">項目明細</h2>
+            <h2 class="text-xs font-bold uppercase tracking-wider text-ink">項目明細</h2>
             <button type="button" id="btn-add-item" class="px-2.5 py-1 rounded bg-canvas hover:bg-neutral-200 text-[11px] font-medium text-ink transition-colors">
               + 新增項目
             </button>
@@ -459,9 +465,9 @@
         </section>
 
         <!-- 6. 稅務計算 -->
-        <section class="space-y-3 pt-4 border-t border-line">
+        <section class="bg-white border border-line rounded-xl p-3.5 shadow-sm space-y-3">
           <div class="flex items-center justify-between">
-            <h2 class="text-xs font-bold uppercase tracking-wider text-muted">稅務設定</h2>
+            <h2 class="text-xs font-bold uppercase tracking-wider text-ink">稅務設定</h2>
             <div class="flex rounded border border-line overflow-hidden text-[11px]">
               <button type="button" id="taxmode-company" class="px-2.5 py-1 font-medium transition-colors">公司戶</button>
               <button type="button" id="taxmode-personal" class="px-2.5 py-1 font-medium border-l border-line transition-colors">個人戶（勞報）</button>
@@ -494,8 +500,8 @@
         </section>
 
         <!-- 7. 匯款資訊與備註 -->
-        <section class="space-y-3 pt-4 border-t border-line">
-          <h2 class="text-xs font-bold uppercase tracking-wider text-muted">匯款資訊與備註</h2>
+        <section class="bg-white border border-line rounded-xl p-3.5 shadow-sm space-y-3">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-ink">匯款資訊與備註</h2>
           <div class="grid grid-cols-2 gap-2.5">
             <div>
               <label class="block text-[11px] text-muted mb-1">銀行代碼與名稱</label>
@@ -517,21 +523,16 @@
         </section>
 
         <!-- 8. 簽名檔與附件影本 -->
-        <section class="space-y-3 pt-4 border-t border-line pb-8">
-          <h2 class="text-xs font-bold uppercase tracking-wider text-muted">簽名檔與附件影本</h2>
+        <section class="bg-white border border-line rounded-xl p-3.5 shadow-sm space-y-3 mb-4">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-ink">簽名檔與附件影本</h2>
           <p class="text-[11px] text-muted">上傳後皆可自由調整縮放比例與即時拖曳裁切。</p>
           <div class="grid grid-cols-2 gap-2 text-xs">
-            <label class="flex flex-col items-center justify-center p-3 rounded-lg border border-dashed border-line hover:border-ink cursor-pointer transition-colors bg-canvas/50">
-              <span class="font-medium text-ink">上傳 Logo</span>
-              <span class="text-[10px] text-muted mt-0.5" id="status-logo">未上傳</span>
-              <input type="file" accept="image/*" id="upload-logo" class="hidden" />
-            </label>
-            <label class="flex flex-col items-center justify-center p-3 rounded-lg border border-dashed border-line hover:border-ink cursor-pointer transition-colors bg-canvas/50">
+            <label class="flex flex-col items-center justify-center p-3 rounded-lg border border-dashed border-line hover:border-ink cursor-pointer transition-colors bg-canvas/50 col-span-2">
               <span class="font-medium text-ink">電子簽名 / 印章</span>
               <span class="text-[10px] text-muted mt-0.5" id="status-sign">未上傳</span>
               <input type="file" accept="image/*" id="upload-sign" class="hidden" />
             </label>
-            <label id="wrap-upload-passbook" class="hidden flex-col items-center justify-center p-3 rounded-lg border border-dashed border-line hover:border-ink cursor-pointer transition-colors bg-canvas/50">
+            <label id="wrap-upload-passbook" class="hidden flex-col items-center justify-center p-3 rounded-lg border border-dashed border-line hover:border-ink cursor-pointer transition-colors bg-canvas/50 col-span-2">
               <span class="font-medium text-ink">存摺封面影本</span>
               <span class="text-[10px] text-muted mt-0.5" id="status-passbook">未上傳</span>
               <input type="file" accept="image/*" id="upload-passbook" class="hidden" />
@@ -541,14 +542,13 @@
               <span class="text-[10px] text-muted mt-0.5" id="status-id-front">未上傳</span>
               <input type="file" accept="image/*" id="upload-id-front" class="hidden" />
             </label>
-            <label id="wrap-upload-id-back" class="hidden flex-col items-center justify-center p-3 rounded-lg border border-dashed border-line hover:border-ink cursor-pointer transition-colors bg-canvas/50 col-span-2">
+            <label id="wrap-upload-id-back" class="hidden flex-col items-center justify-center p-3 rounded-lg border border-dashed border-line hover:border-ink cursor-pointer transition-colors bg-canvas/50">
               <span class="font-medium text-ink">身分證反面影本</span>
               <span class="text-[10px] text-muted mt-0.5" id="status-id-back">未上傳</span>
               <input type="file" accept="image/*" id="upload-id-back" class="hidden" />
             </label>
           </div>
           <div class="flex flex-wrap gap-1.5 pt-1">
-            <button type="button" data-clear-img="logo" class="clear-img-btn text-[10px] px-2 py-1 rounded border border-line text-muted hover:text-ink hidden" id="clear-logo">移除 Logo</button>
             <button type="button" data-clear-img="sign" class="clear-img-btn text-[10px] px-2 py-1 rounded border border-line text-muted hover:text-ink hidden" id="clear-sign">移除簽名</button>
             <button type="button" data-clear-img="passbook" class="clear-img-btn text-[10px] px-2 py-1 rounded border border-line text-muted hover:text-ink hidden" id="clear-passbook">移除存摺</button>
             <button type="button" data-clear-img="idFront" class="clear-img-btn text-[10px] px-2 py-1 rounded border border-line text-muted hover:text-ink hidden" id="clear-id-front">移除身分證正</button>
@@ -608,13 +608,13 @@
       fitOnePage: false,
       docNo: 'Q-20261224-01',
       docDate: new Date().toISOString().slice(0, 10),
-      project: '品牌形象網站視覺設計與前端開發',
+      project: '品牌形象影片拍攝與後期剪輯',
       senderName: '',
       senderTaxId: '',
       senderPhone: '',
       senderEmail: '',
       senderAddress: '',
-      clientName: '未來科技有限公司',
+      clientName: '星光影像製作有限公司',
       clientTaxId: '87654321',
       clientContact: '林小姐',
       taxMode: 'company',
@@ -626,8 +626,8 @@
       bankAccount: '',
       notes: '1. 本單據有效期限為 14 日。\n2. 確認執行後請於 7 日內支付訂金。',
       items: [
-        { name: '視覺概念提案與首頁設計', qty: 1, unit: '式', price: 25000 },
-        { name: '響應式網頁切版與互動開發', qty: 1, unit: '式', price: 35000 },
+        { name: '前期腳本企劃與分鏡設計', qty: 1, unit: '式', price: 18000 },
+        { name: '現場拍攝與燈光執行（含器材）', qty: 1, unit: '天', price: 32000 },
       ],
       images: {
         logo: '',
@@ -804,7 +804,9 @@
       ];
       imgMap.forEach(([key, statusId, clearId]) => {
         const hasImg = !!state.images[key];
-        document.getElementById(statusId).textContent = hasImg ? '已套用' : '未上傳';
+        document.getElementById(statusId).textContent = key === 'logo'
+          ? (hasImg ? '已上傳 Logo' : '上傳 Logo')
+          : (hasImg ? '已套用' : '未上傳');
         document.getElementById(clearId).classList.toggle('hidden', !hasImg);
       });
 
@@ -871,7 +873,7 @@
         }
       }
 
-      const displaySenderName = state.senderName || (state.docType === 'labor' ? '王小明' : '光影設計工作室');
+      const displaySenderName = state.senderName || (state.docType === 'labor' ? '王小明' : '映象創意影像工作室');
       const displaySenderPhone = state.senderPhone || (state.docType === 'labor' ? '0987-654-321' : '02-2345-6789');
 
       const itemsRows = state.items.map((it, idx) => {
@@ -914,19 +916,39 @@
       const container = document.getElementById('preview-container');
       container.innerHTML = `
         <div class="a4-page ${getDocStyleClasses()}">
-          <!-- 表頭 -->
+          <!-- 表頭（乙方資料回到右上角，視覺均衡） -->
           <div class="doc-header-band">
-            <div class="doc-header-inner flex items-start justify-between gap-4">
+            <div class="doc-header-inner flex items-start justify-between gap-6">
               <div class="doc-header-left">
-                <div class="text-[2em] font-bold tracking-wider leading-tight">${title.zh}</div>
+                <div class="doc-title-zh text-[2em] font-bold tracking-wider leading-tight">${title.zh}</div>
                 <div class="doc-header-sub text-[0.78em] tracking-[0.22em] opacity-80 mt-0.5">${title.en}</div>
-              </div>
-              <div class="doc-header-right flex items-center gap-3">
-                ${logoHtml}
-                <div class="text-right text-[0.85em] space-y-0.5">
+                <div class="text-[0.82em] opacity-85 mt-3 space-y-0.5">
                   <div>單號：${escapeHtml(state.docNo)}</div>
                   <div>日期：${escapeHtml(state.docDate)}</div>
                 </div>
+              </div>
+              <div class="doc-header-right flex items-start gap-3 text-right">
+                <div class="text-[0.85em] space-y-0.5">
+                  <div class="font-bold text-[1.1em]">${escapeHtml(displaySenderName)}</div>
+                  ${state.docType !== 'labor' && state.senderTaxId ? `<div class="opacity-85">統一編號：${escapeHtml(state.senderTaxId)}</div>` : ''}
+                  <div class="opacity-85">電話：${escapeHtml(displaySenderPhone)}</div>
+                  ${state.senderEmail ? `<div class="opacity-85">${escapeHtml(state.senderEmail)}</div>` : ''}
+                  ${state.senderAddress ? `<div class="opacity-85">${escapeHtml(state.senderAddress)}</div>` : ''}
+                </div>
+                ${logoHtml}
+              </div>
+            </div>
+          </div>
+
+          <!-- 內容主體 -->
+          <div class="doc-body space-y-6">
+            <!-- 甲方資料與專案資訊 -->
+            <div class="pb-4 border-b doc-border space-y-1.5 text-[0.92em]">
+              <div class="text-[0.8em] font-semibold doc-muted uppercase tracking-wider">致 / 甲方客戶</div>
+              <div class="text-[1.15em] font-bold">${escapeHtml(state.clientName || '—')}</div>
+              <div class="flex flex-wrap gap-x-5 gap-y-0.5 doc-muted">
+                ${state.clientTaxId ? `<span>統一編號：${escapeHtml(state.clientTaxId)}</span>` : ''}
+                ${state.clientContact ? `<span>聯絡窗口：${escapeHtml(state.clientContact)}</span>` : ''}
               </div>
             </div>
           </div>
